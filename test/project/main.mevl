@@ -1,0 +1,5 @@
+use one
+use slab.journal
+
+var n: int = one.one()
+journal.append("note", { text: "{n}" })

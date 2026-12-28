@@ -1,0 +1,6 @@
+# the number one
+# ---
+# ret: one
+fun one() int do
+    ret 1
+end

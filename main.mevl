@@ -1,0 +1,41 @@
+# mevl for slab: its files, its projects and its language server, which also knows slab's modules
+
+use slab.extension
+use slab.file
+use slab.language
+use slab.session
+
+# whether there is a slab extension in the workspace, whose files use slab's modules
+# ---
+# ret: whether there is
+fun has_extension() bool do
+    ret (file.find(".", { name: "extension.toml", git: true, most: 1 }).files as []any).len > 0
+end
+
+# build what the server is started with
+# ---
+# ret: its arguments
+fun arguments_build() []str do
+    var out: []str = ["lsp"]
+    if has_extension() do
+        out.push("--use")
+        out.push(extension.modules())
+    end
+    for folder in session.setting("modules") as []any do
+        out.push("--use")
+        out.push(folder)
+    end
+    ret out
+end
+
+language.add(language.language{
+    name: "mevl",
+    title: "mevl",
+    files: { mevl: "mevl" },
+    projects: [
+        language.project{ file: "extension.toml", check: "slab modules ~/.cache/slab/modules && mevl check --use ~/.cache/slab/modules main.mevl" }
+    ],
+    arguments: arguments_build(),
+    runs: "Nothing. It reads the sources",
+    install: "Get mevl from https://github.com/briar-systems/mevl"
+})

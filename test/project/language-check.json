@@ -1,0 +1,10 @@
+{
+    "language": "mevl",
+    "file": "main.mevl",
+    "definition": { "of": "= one.one", "in": "one.mevl" },
+    "mistakes": [
+        { "path": "main.mevl", "old": "n: int", "new": "n: bool", "said": "bool" },
+        { "path": "one.mevl", "old": "fun one()", "new": "fun gone()", "said": "one" },
+        { "path": "main.mevl", "old": "journal.append", "new": "journal.nothing", "said": "nothing" }
+    ]
+}
