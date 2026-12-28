@@ -1,11 +1,11 @@
-# mevl for slab: its files, its projects and its language server, which also knows slab's modules
+# mevl for zunk: its files, its projects and its language server, which also knows zunk's modules
 
-use slab.extension
-use slab.file
-use slab.language
-use slab.session
+use zunk.extension
+use zunk.file
+use zunk.language
+use zunk.session
 
-# whether there is a slab extension in the workspace, whose files use slab's modules
+# whether there is a zunk extension in the workspace, whose files use zunk's modules
 # ---
 # ret: whether there is
 fun has_extension() bool do
@@ -33,7 +33,7 @@ language.add(language.language{
     title: "mevl",
     files: { mevl: "mevl" },
     projects: [
-        language.project{ file: "extension.toml", check: "slab modules ~/.cache/slab/modules && mevl check --use ~/.cache/slab/modules main.mevl" }
+        language.project{ file: "extension.toml", check: "zunk modules ~/.cache/zunk/modules && mevl check --use ~/.cache/zunk/modules main.mevl" }
     ],
     arguments: arguments_build(),
     runs: "Nothing. It reads the sources",

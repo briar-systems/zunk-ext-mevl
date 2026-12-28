@@ -1,6 +1,6 @@
 name     = "mevl"
-version  = "0.1.0"
-about    = "mevl language support, also for slab extensions"
+version  = "0.2.0"
+about    = "mevl language support, also for zunk extensions"
 requires = ["lsp"]
 
 [setting.server]
@@ -11,7 +11,7 @@ default = "mevl"
 kind    = "list"
 item    = { kind = "path" }
 default = []
-about   = "Folders with the modules a host gives its scripts, as for mevl --use. Those of slab are there already."
+about   = "Folders with the modules a host gives its scripts, as for mevl --use. Those of zunk are there already."
 
 [grant]
 read = ["."]
