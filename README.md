@@ -30,6 +30,8 @@ zunk offers `zunk modules ~/.cache/zunk/modules && mevl check --use ~/.cache/zun
 
 In a workspace with an `extension.toml` the server also knows zunk's modules, so the calls of a zunk extension to `zunk.journal` and the others are checked, and hovering shows their documentation. They are those of the zunk that runs. For scripts of another host, name the folders with its modules in `mevl.modules`.
 
+Opening zunk does not search for `extension.toml` or write modules. The first time `lsp` asks for the server command, even to decide which tools to offer, the extension searches the workspace and exports zunk's modules if needed. It checks again at each server start. If the command has changed since approval, try again to review the new one.
+
 ## Settings
 
 | Setting | Default | Description |
@@ -46,6 +48,8 @@ With `example/language-check` from the zunk repository installed, this tries the
 ```sh
 zunk -C test/project language-check
 ```
+
+To check when modules are written, open a fresh copy of `test/project` in zunk. `.zunk/modules` should be absent until `lsp` asks for the command, for example with `/lsp status`. Start the server, then restart it with `/lsp restart mevl`. Missing or edited exports should be restored and unchanged ones should keep their timestamps. Without `extension.toml`, no modules should be exported.
 
 ## License
 

@@ -1,5 +1,5 @@
 name     = "mevl"
-version  = "0.2.0"
+version  = "0.2.1"
 about    = "mevl language support, also for zunk extensions"
 requires = ["lsp"]
 

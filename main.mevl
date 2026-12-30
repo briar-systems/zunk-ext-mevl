@@ -1,25 +1,52 @@
 # mevl for zunk: its files, its projects and its language server, which also knows zunk's modules
 
+use std.text
 use zunk.extension
 use zunk.file
+use zunk.journal
+use zunk.json
 use zunk.language
+use zunk.role
 use zunk.session
 
-# whether there is a zunk extension in the workspace, whose files use zunk's modules
+# what marks a zunk extension
+var MANIFEST: str = "extension.toml"
+
+# lsp asks for the command even to decide which tools to offer. remember the folder between
+# descriptions, "" when there is no extension and nil when we have yet to look
+var modules_folder: str = nil
+
+# find the modules of zunk if this workspace has an extension
 # ---
-# ret: whether there is
-fun has_extension() bool do
-    ret (file.find(".", { name: "extension.toml", git: true, most: 1 }).files as []any).len > 0
+# ret: their folder, or "" for a workspace without an extension
+fun modules_find() str do
+    if (file.find(".", { name: MANIFEST, git: true, most: 1 }).files as []any).len == 0 do
+        ret ""
+    end
+    ret extension.modules()
 end
+
+# a project can appear or disappear, also by a change to what the search skips
+journal.on("effect.write", fun(entry: any) do
+    var path: str = entry.data.path
+    if text.ends(path, MANIFEST) or text.ends(path, ".gitignore") do
+        modules_folder = nil
+    end
+end)
 
 # build what the server is started with
 # ---
-# ret: its arguments
-fun arguments_build() []str do
+# starting: look again at each start for changes outside zunk, including missing or stale exports
+# ret:      its arguments
+fun arguments_build(starting: bool) []str do
+    if modules_folder == nil or starting do
+        modules_folder = modules_find()
+    end
+
     var out: []str = ["lsp"]
-    if has_extension() do
+    if modules_folder != "" do
         out.push("--use")
-        out.push(extension.modules())
+        out.push(modules_folder)
     end
     for folder in session.setting("modules") as []any do
         out.push("--use")
@@ -28,14 +55,30 @@ fun arguments_build() []str do
     ret out
 end
 
-language.add(language.language{
+var mevl: language.language = language.language{
     name: "mevl",
     title: "mevl",
     files: { mevl: "mevl" },
     projects: [
-        language.project{ file: "extension.toml", check: "zunk modules ~/.cache/zunk/modules && mevl check --use ~/.cache/zunk/modules main.mevl" }
+        language.project{ file: MANIFEST, check: "zunk modules ~/.cache/zunk/modules && mevl check --use ~/.cache/zunk/modules main.mevl" }
     ],
-    arguments: arguments_build(),
     runs: "Nothing. It reads the sources",
     install: "Get mevl from https://github.com/briar-systems/mevl"
-})
+}
+
+role.provide("language." + mevl.name, fun(_: any) any do
+    ret language.about_answer(mevl)
+end)
+
+role.provide("lsp.server." + mevl.name, fun(asked: any) any do
+    var starting: bool = asked.op == "start"
+    if asked.op == "describe" or starting do
+        mevl.arguments = arguments_build(starting)
+    end
+
+    # lsp approves the exact command it sends with start
+    if starting and json.write(asked.command) != json.write(language.server_command(mevl)) do
+        fail "The mevl command changed since it was approved. Try again to review the new command."
+    end
+    ret language.server_answer(mevl, asked)
+end)
